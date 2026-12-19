@@ -19,7 +19,7 @@ my $name      = 'xgboost';
 my $command   = 'xgboost' . $Config{'_exe'};
 
 probe sub {
-    my ($library) = FFI::CheckLib::find_lib_or_die(
+    my ($library) = FFI::CheckLib::find_lib(
         lib    => $name,
         verify => sub {
             my ( $name, $libpath ) = @_;
@@ -65,6 +65,32 @@ sys {
     gather sub {
         my ($build) = @_;
         $build->runtime_prop->{ffi_name} = $name;
+
+        my $cflags = `pkg-config --cflags xgboost 2>/dev/null`;
+        my $libs   = `pkg-config --libs xgboost 2>/dev/null`;
+        chomp( $cflags //= '' );
+        chomp( $libs   //= '' );
+
+        if ( !length $cflags ) {
+            my @inc_dirs = (
+                '/usr/include',
+                '/usr/local/include',
+                '/opt/homebrew/include',
+                ( $ENV{CONDA_PREFIX} ? "$ENV{CONDA_PREFIX}/include" : () ),
+            );
+            for my $dir (@inc_dirs) {
+                if ( -f "$dir/xgboost/c_api.h" ) {
+                    $cflags = "-I$dir" unless $dir eq '/usr/include';
+                    last;
+                }
+            }
+        }
+        $libs = '-lxgboost' unless length $libs;
+
+        $build->runtime_prop->{cflags}        = $cflags;
+        $build->runtime_prop->{cflags_static} = $cflags;
+        $build->runtime_prop->{libs}          = $libs;
+        $build->runtime_prop->{libs_static}   = $libs;
     };
 };
 

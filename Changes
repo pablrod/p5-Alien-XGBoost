@@ -1,3 +1,7 @@
+0.051   2026-12-19
+    * Populate cflags/libs in sys gather via pkg-config / standard header probe for XS consumers
+    * Use FFI::CheckLib::find_lib in probe so missing system lib falls back to share mode cleanly
+
 0.04    2017-08-27
     Fix preserving executable flag for xgboost command
 0.03    2017-08-26
