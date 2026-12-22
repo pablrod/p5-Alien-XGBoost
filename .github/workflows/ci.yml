@@ -53,13 +53,23 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: shogo82148/actions-setup-perl@v1
+      - name: Cache Strawberry Perl 5.42.3.2 PDL edition
+        id: cache-sp-pdl
+        uses: actions/cache@v4
         with:
-          perl-version: '5.40'
-          distribution: strawberry
-      - name: Build and test on Windows
+          path: C:\opt\strawberry-pdl
+          key: strawberry-perl-5.42.3.2-64bit-PDL
+      - name: Install Strawberry Perl 5.42.3.2 PDL edition
+        if: steps.cache-sp-pdl.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
+          New-Item -ItemType Directory -Force -Path C:\opt\strawberry-pdl, C:\opt\downloads | Out-Null
+          curl.exe -4 -fSL -o C:\opt\downloads\sp-pdl.zip "https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/download/SP_54232_64bit_UCRT/strawberry-perl-5.42.3.2-64bit-PDL.zip"
+          tar.exe -xf C:\opt\downloads\sp-pdl.zip -C C:\opt\strawberry-pdl
+      - name: Build and test on Windows (Strawberry Perl PDL)
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\opt\strawberry-pdl\perl\site\bin;C:\opt\strawberry-pdl\perl\bin;C:\opt\strawberry-pdl\c\bin;" + $env:PATH
           cpanm --installdeps .
           perl Makefile.PL
           gmake
