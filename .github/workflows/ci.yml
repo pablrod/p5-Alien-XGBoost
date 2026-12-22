@@ -41,7 +41,7 @@ jobs:
   build-status:
     runs-on: ubuntu-latest
     continue-on-error: true
-    if: ${{ always() }}
+    if: ${{ always() && github.repository_owner == 'PDLPorters' }}
     needs: ['ci']
     steps:
       - uses: PDLPorters/devops/github-actions/irc-notifications@master

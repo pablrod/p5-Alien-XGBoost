@@ -3,8 +3,41 @@ package Alien::XGBoost;
 use strict;
 use warnings;
 use base qw(Alien::Base);
+use File::Spec;
 
 our $VERSION = '0.051';
+
+sub dynamic_libs {
+  my ($class) = @_;
+  my @libs = eval { $class->SUPER::dynamic_libs };
+  return @libs if @libs;
+
+  my @dirs;
+  my $lflags = $class->libs // '';
+  push @dirs, ($lflags =~ /-L(\S+)/g);
+  if ($^O eq 'darwin') {
+    my $brew = `brew --prefix 2>/dev/null`;
+    chomp $brew if defined $brew;
+    push @dirs, "$brew/lib", "$brew/opt/xgboost/lib" if $brew && -d $brew;
+    push @dirs, '/opt/homebrew/lib', '/usr/local/lib';
+  } elsif ($^O eq 'MSWin32') {
+    push @dirs, 'C:/msys64/ucrt64/bin', 'C:/msys64/mingw64/bin';
+  } else {
+    push @dirs, '/usr/lib/x86_64-linux-gnu', '/usr/lib/aarch64-linux-gnu', '/usr/local/lib', '/usr/lib';
+  }
+
+  my @names = $^O eq 'darwin'  ? ('libxgboost.dylib')
+            : $^O eq 'MSWin32' ? ('xgboost.dll', 'libxgboost.dll')
+            :                    ('libxgboost.so');
+  for my $d (@dirs) {
+    next unless defined $d && -d $d;
+    for my $n (@names) {
+      my $p = File::Spec->catfile($d, $n);
+      return ($p) if -f $p;
+    }
+  }
+  return ();
+}
 
 sub Inline {
   my ($class, $lang) = @_;
