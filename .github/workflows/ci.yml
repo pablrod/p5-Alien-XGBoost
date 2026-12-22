@@ -33,6 +33,10 @@ jobs:
           dist-perl-deps-configure: Alien::Build::MM
           target-test: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify downstream AI::XGBoost compatibility
+        run: |
+          cpanm .
+          cpanm --verbose AI::XGBoost
 
   build-status:
     runs-on: ubuntu-latest
