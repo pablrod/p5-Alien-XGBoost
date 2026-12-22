@@ -1,86 +1,75 @@
-# NAME
+# Alien::XGBoost
 
-Alien::XGBoost - Alien package to find, and build if necessary XGBoost dynamic library
+Locate or provide XGBoost C/C++ libraries for Perl.
 
-# VERSION
+## Prerequisites
 
-version 0.05
+- **Perl 5.16+**
+- **XGBoost (`libxgboost-dev`)** (probed via `pkg-config libalien-build-perl`)
 
-# SYNOPSIS
+### OS Package Quick-Start
+
+#### Debian / Ubuntu (`apt`)
+```bash
+sudo apt-get update
+sudo apt-get install -y perl cpanminus pkg-config libalien-build-perl gcc g++ make
+```
+
+#### RHEL / Rocky Linux / Fedora (`dnf`)
+```bash
+sudo dnf install -y dnf-plugins-core epel-release
+sudo dnf config-manager --set-enabled crb 2>/dev/null || true
+sudo dnf install --enablerepo=epel -y perl perl-core perl-App-cpanminus perl-LWP-Protocol-https pkgconfig gcc gcc-c++ make
+```
+
+#### macOS (`brew`)
+Install Xcode Command Line Tools (`xcode-select --install`), then:
+```bash
+brew install perl cpanm xgboost pkg-config libalien-build-perl
+```
+
+#### Windows (`choco`)
+```cmd
+choco install strawberryperl
+```
+
+## Installation
+
+### From CPAN
+```bash
+cpanm Alien::XGBoost
+```
+
+### From Source
+From the `PDL/Alien-XGBoost/` directory:
+```bash
+cpanm --installdeps .
+perl Makefile.PL
+make
+make test
+sudo make install
+```
+
+## Usage
 
 ```perl
 use Alien::XGBoost;
-use FFI::Platypus;
-
-my $ffi = FFI::Platypus->new;
-$ffi->lib(Alien::XGBoost->dynamic_libs);
-$ffi->attach(XGBGetLastError => [] => 'string');
-my $error = XGBGetLastError();
 ```
 
-# DESCRIPTION
+Run `perldoc Alien::XGBoost` for full API documentation and examples.
 
-Alien package to find, and build if necessary XGBoost dynamic library.
+## Documentation & Support
 
-[![Build Status](https://travis-ci.org/pablrod/p5-Alien-XGBoost.png?branch=master)](https://travis-ci.org/pablrod/p5-Alien-XGBoost)
-[![Build status](https://ci.appveyor.com/api/projects/status/nl46f64tjiyaveql/branch/master?svg=true)](https://ci.appveyor.com/project/pablrod/p5-alien-xgboost/branch/master)
+- **Perldoc:** `perldoc Alien::XGBoost`
+- **MetaCPAN:** <https://metacpan.org/release/Alien-XGBoost>
+- **Issues:** <https://github.com/PDLPorters/Alien-XGBoost/issues>
 
-This module is to be used by other modules that need the XGBoost
-dynamic library available, indeed I've made this for [AI::XGBoost](https://metacpan.org/pod/AI::XGBoost).
+## License
 
-If you only want to use XGBoost in your perl programns, just use
-[AI::XGBoost](https://metacpan.org/pod/AI::XGBoost) and forget this module. If you want to make other XGBoost
-wrappers or use from XS then continue reading.
+Copyright (c) 2017 Pablo Rodriguez.
 
-By now there is no support for compiling your modules against XGBoost.
-Just using the dynamic library via [FFI::Platypus](https://metacpan.org/pod/FFI::Platypus) or [NativeCall](https://metacpan.org/pod/NativeCall).
+Copyright (c) 2026 Google LLC and contributors.
 
-## Troubleshooting
-
-The "instructions" to build and install as a module are in the [alienfile](https://metacpan.org/pod/alienfile).
-
-Lots of things can go wrong, and in that case, I'm glad to help, just open an
-issue [https://github.com/pablrod/p5-Alien-XGBoost](https://github.com/pablrod/p5-Alien-XGBoost).
-
-But this information could be useful:
-
-- Downloading
-
-    XGBoost doesn't make releases often [https://github.com/dmlc/xgboost/releases](https://github.com/dmlc/xgboost/releases) (last one from 2016)
-    So I'm cloning branch master.
-
-    XGBoost uses git modules, so I need a recursive clone.
-
-- Installing
-
-    XGBoost cmake doesn't provide a install target for the generated Makefiles, so this module
-    is copying the dynamic library and the xgboost command to the module share dir
-
-    If installation is succesfull you can query the module [Alien::XGBoost](https://metacpan.org/pod/Alien::XGBoost) to know where is 
-    the dynamic library and command in your system
-
-# SEE ALSO
-
-- [https://github.com/dmlc/xgboost](https://github.com/dmlc/xgboost)
-- [Alien::Build](https://metacpan.org/pod/Alien::Build)
-- [alienfile](https://metacpan.org/pod/alienfile)
-- [AI::XGBoost](https://metacpan.org/pod/AI::XGBoost)
-- [FFI::Platypus](https://metacpan.org/pod/FFI::Platypus)
-- [NativeCall](https://metacpan.org/pod/NativeCall)
-
-# ACKNOWLEDGEMENTS
-
-Thanks to Graham Ollis <plicease@cpan.org> for all the support and making so many great modules
-that make easier to make Alien's:
-
-- [Alien::Build](https://metacpan.org/pod/Alien::Build)
-- [Alien::Build::Plugin::Build::CMake](https://metacpan.org/pod/Alien::Build::Plugin::Build::CMake)
-- [FFI::CheckLib](https://metacpan.org/pod/FFI::CheckLib)
-
-# AUTHOR
-
-Pablo Rodríguez González <pablo.rodriguez.gonzalez@gmail.com>
-
-# COPYRIGHT AND LICENSE
-
-Copyright (c) 2017 by Pablo Rodríguez González.
+This library is free software; you can redistribute it and/or modify it under
+the same terms as Perl itself (the Artistic License 1.0 or the GNU General
+Public License version 1 or later).

@@ -1,109 +1,77 @@
 package Alien::XGBoost;
+
 use strict;
 use warnings;
+use base qw(Alien::Base);
 
-use base qw( Alien::Base );
+our $VERSION = '0.051';
 
-# VERSION
+sub Inline {
+  my ($class, $lang) = @_;
+  return unless defined $lang && $lang =~ /^(?:C|CPP|C\+\+|Pdlpp)$/i;
+  return {
+    AUTO_INCLUDE => '#include <xgboost/c_api.h>',
+    INC          => $class->cflags,
+    LIBS         => $class->libs,
+  };
+}
 
-# ABSTRACT: Alien package to find, and build if necessary XGBoost dynamic library
+1;
 
-=encoding utf-8
+__END__
+
+=head1 NAME
+
+Alien::XGBoost - Find or build XGBoost C library for Perl
 
 =head1 SYNOPSIS
 
     use Alien::XGBoost;
-    use FFI::Platypus;
 
-    my $ffi = FFI::Platypus->new;
-    $ffi->lib(Alien::XGBoost->dynamic_libs);
-    $ffi->attach(XGBGetLastError => [] => 'string');
-    my $error = XGBGetLastError();
-    
+    my $cflags = Alien::XGBoost->cflags;
+    my $libs   = Alien::XGBoost->libs;
+
+    # With ExtUtils::MakeMaker:
+    use ExtUtils::MakeMaker;
+    WriteMakefile(
+        NAME => 'My::Binding',
+        INC  => Alien::XGBoost->cflags,
+        LIBS => [ Alien::XGBoost->libs ],
+    );
+
+    # With Inline::C / Inline::CPP:
+    use Inline with => 'Alien::XGBoost';
 
 =head1 DESCRIPTION
 
-Alien package to find, and build if necessary XGBoost dynamic library.
+C<Alien::XGBoost> discovers a system installation of C<xgboost> (via
+C<pkg-config>, standard system paths, or Homebrew on macOS) and exposes
+its compiler and linker flags through the standard L<Alien::Base>
+interface.
 
-=begin markdown
+=head1 INLINE SUPPORT
 
-[![Build Status](https://travis-ci.org/pablrod/p5-Alien-XGBoost.png?branch=master)](https://travis-ci.org/pablrod/p5-Alien-XGBoost)
-[![Build status](https://ci.appveyor.com/api/projects/status/nl46f64tjiyaveql/branch/master?svg=true)](https://ci.appveyor.com/project/pablrod/p5-alien-xgboost/branch/master)
+This module implements C<Inline> returning C<AUTO_INCLUDE>
+(C<< #include <xgboost/c_api.h> >>), C<INC>, and C<LIBS> for use with
+L<Inline::C>, L<Inline::CPP>, and L<Inline::Pdlpp>.
 
-=end markdown
+=head1 TUTORIAL
 
+    perl -MAlien::XGBoost -e 'print "cflags: ", Alien::XGBoost->cflags, "\nlibs:   ", Alien::XGBoost->libs, "\n"'
 
-This module is to be used by other modules that need the XGBoost
-dynamic library available, indeed I've made this for L<AI::XGBoost>.
+=head1 AUTHORS
 
-If you only want to use XGBoost in your perl programns, just use
-L<AI::XGBoost> and forget this module. If you want to make other XGBoost
-wrappers or use from XS then continue reading.
+Pablo Rodriguez E<lt>pablo.rodriguez.gonzalez@gmail.comE<gt>
 
-By now there is no support for compiling your modules against XGBoost.
-Just using the dynamic library via L<FFI::Platypus> or L<NativeCall>.
+C.J. Collier E<lt>cjac@google.comE<gt>
 
-=head2 Troubleshooting
+=head1 COPYRIGHT AND LICENSE
 
-The "instructions" to build and install as a module are in the L<alienfile>.
+Copyright (c) 2017 by Pablo Rodriguez.
 
-Lots of things can go wrong, and in that case, I'm glad to help, just open an
-issue L<https://github.com/pablrod/p5-Alien-XGBoost>.
+Copyright (c) 2026 by Google LLC and contributors.
 
-But this information could be useful:
-
-=over 4
-
-=item Downloading
-
-XGBoost doesn't make releases often L<https://github.com/dmlc/xgboost/releases> (last one from 2016)
-So I'm cloning branch master.
-
-XGBoost uses git modules, so I need a recursive clone.
-
-=item Installing
-
-XGBoost cmake doesn't provide a install target for the generated Makefiles, so this module
-is copying the dynamic library and the xgboost command to the module share dir
-
-If installation is succesfull you can query the module L<Alien::XGBoost> to know where is 
-the dynamic library and command in your system
-
-=back
-
-=head1 SEE ALSO
-
-=over 4
-
-=item L<https://github.com/dmlc/xgboost>
-
-=item L<Alien::Build>
-
-=item L<alienfile>
-
-=item L<AI::XGBoost>
-
-=item L<FFI::Platypus>
-
-=item L<NativeCall>
-
-=back
-
-=head1 ACKNOWLEDGEMENTS
-
-Thanks to Graham Ollis <plicease@cpan.org> for all the support and making so many great modules
-that make easier to make Alien's:
-
-=over 4
-
-=item L<Alien::Build>
-
-=item L<Alien::Build::Plugin::Build::CMake>
-
-=item L<FFI::CheckLib>
-
-=back
+This is free software; you can redistribute it and/or modify it under
+the same terms as the Perl 5 programming language system itself.
 
 =cut
-
-1;

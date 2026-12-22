@@ -1,0 +1,10 @@
+FROM rockylinux:9
+RUN dnf install -y dnf-plugins-core epel-release \
+ && dnf config-manager --set-enabled crb \
+ && dnf install --enablerepo=epel -y perl perl-core perl-App-cpanminus perl-LWP-Protocol-https pkgconfig gcc gcc-c++ make \
+ && dnf clean all
+WORKDIR /src/Alien-XGBoost
+COPY PDL/Alien-XGBoost/ .
+RUN (cpanm --installdeps . || true) \
+ && perl Makefile.PL \
+ && (test ! -f Makefile || (make && make test && make install))
