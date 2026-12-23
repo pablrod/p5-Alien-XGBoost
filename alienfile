@@ -70,7 +70,7 @@ sys {
 share {
   requires 'Alien::cmake3' => '0.02';
 
-  start_url 'https://github.com/dmlc/xgboost/releases/download/v2.1.4/xgboost-src-2.1.4.tar.gz';
+  start_url 'https://github.com/dmlc/xgboost/archive/refs/tags/v2.1.4.tar.gz';
   plugin Download => ();
   plugin Extract  => 'tar.gz';
   plugin 'Build::CMake' => ();
