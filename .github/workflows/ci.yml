@@ -33,10 +33,18 @@ jobs:
           dist-perl-deps-configure: Alien::Build::MM
           target-test: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Verify downstream AI::XGBoost compatibility
+      - name: Verify downstream AI::XGBoost FFI contract
         run: |
           cpanm .
-          cpanm --verbose AI::XGBoost
+          cpanm FFI::Platypus
+          perl -MAlien::XGBoost -MFFI::Platypus -e '
+            my @libs = Alien::XGBoost->dynamic_libs;
+            die "Alien::XGBoost->dynamic_libs returned empty" unless @libs;
+            my $ffi = FFI::Platypus->new(api => 1, lib => [@libs]);
+            $ffi->attach(XGDMatrixCreateFromMat => ["opaque","uint64","uint64","float","opaque*"] => "int");
+            $ffi->attach(XGDMatrixFree => ["opaque"] => "int");
+            print "AI::XGBoost FFI contract OK: @libs\n";
+          '
 
   build-status:
     runs-on: ubuntu-latest
@@ -64,7 +72,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path C:\opt\strawberry-pdl, C:\opt\downloads | Out-Null
-          curl.exe -4 -fSL -o C:\opt\downloads\sp-pdl.zip "https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/download/SP_54232_64bit_UCRT/strawberry-perl-5.42.3.2-64bit-PDL.zip"
+          curl.exe -4 -fSL -o C:\opt\downloads\sp-pdl.zip "https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/download/SP_54232_64bit/strawberry-perl-5.42.3.2-64bit-PDL.zip"
           tar.exe -xf C:\opt\downloads\sp-pdl.zip -C C:\opt\strawberry-pdl
       - name: Build and test on Windows (Strawberry Perl PDL)
         shell: pwsh
