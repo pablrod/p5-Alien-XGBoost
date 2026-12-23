@@ -75,6 +75,7 @@ share {
   plugin Extract  => 'tar.gz';
   plugin 'Build::CMake' => ();
 
+  my $jobs = $ENV{ALIEN_BUILD_JOBS} || ($ENV{AUTOMATED_TESTING} ? 1 : 2);
   build [
     [
       '%{cmake}',
@@ -83,7 +84,7 @@ share {
       '-DBUILD_STATIC_LIB=OFF',
       '%{.install.extract}',
     ],
-    [ '%{cmake}', '--build', '.', '--parallel' ],
+    [ '%{cmake}', '--build', '.', '--parallel', $jobs ],
     [ '%{cmake}', '--install', '.' ],
   ];
 
