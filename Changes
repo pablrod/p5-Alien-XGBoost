@@ -1,5 +1,16 @@
 Revision history for Alien-XGBoost
 
+{{$NEXT}}
+    - fix(alienfile): cap CMake --parallel jobs (ALIEN_BUILD_JOBS / AUTOMATED_TESTING)
+    - fix(alienfile): use GitHub archive tag URL for xgboost v2.1.4
+    - feat(alienfile): add GitHub v2.1.4 share fetch and CMake build
+    - ci(windows): run windows-ci in cjacgoog/pdl-ml-ci-windows:5.42-pdl-base
+    - ci: verify AI::XGBoost FFI contract and fix Strawberry Perl release tag
+    - ci(win32): use cached Strawberry Perl 5.42.3.2 PDL edition
+    - ci(win32): add windows-latest Strawberry Perl job
+    - fix(macos): resolve dynamic_libs via Homebrew/libs for AI::XGBoost FFI
+    - ci: verify downstream AI::XGBoost compatibility
+
 0.051  2026-12-21
     * Migrate to ExtUtils::MakeMaker + Alien::Build::MM with GitHub Actions CI.
     * Bump version to 0.051 to supersede existing CPAN 0.05 release under co-maint.
