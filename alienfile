@@ -70,10 +70,28 @@ sys {
 share {
   requires 'Alien::cmake3' => '0.02';
 
-  start_url 'https://github.com/dmlc/xgboost/archive/refs/tags/v2.1.4.tar.gz';
-  plugin Download => ();
-  plugin Extract  => 'tar.gz';
   plugin 'Build::CMake' => ();
+
+  # GitHub tag tarballs omit the dmlc-core submodule and contain jvm-packages
+  # symlinks that break Archive::Tar on MSWin32; clone recursively instead.
+  download sub {
+    my ($build) = @_;
+    open my $fh, '>', 'xgboost-2.1.4.marker' or die "open marker: $!";
+    print $fh "v2.1.4\n";
+    close $fh;
+  };
+  extract sub {
+    my ($build) = @_;
+    my @cmd = (
+      'git', 'clone', '--recursive', '--depth', '1',
+      '--branch', 'v2.1.4',
+      '-c', 'core.symlinks=false',
+      'https://github.com/dmlc/xgboost.git',
+      'xgboost-2.1.4',
+    );
+    system(@cmd) == 0 or die "git clone dmlc/xgboost v2.1.4 failed: $?";
+    return 'xgboost-2.1.4';
+  };
 
   my $jobs = $ENV{ALIEN_BUILD_JOBS} || ($ENV{AUTOMATED_TESTING} ? 1 : 2);
   build [
