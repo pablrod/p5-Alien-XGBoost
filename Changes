@@ -1,6 +1,6 @@
 Revision history for Alien-XGBoost
 
-{{$NEXT}}
+0.052  2026-12-24
     - fix(alienfile): cap CMake --parallel jobs (ALIEN_BUILD_JOBS / AUTOMATED_TESTING)
     - fix(alienfile): use GitHub archive tag URL for xgboost v2.1.4
     - feat(alienfile): add GitHub v2.1.4 share fetch and CMake build

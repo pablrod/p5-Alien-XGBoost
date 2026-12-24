@@ -5,7 +5,7 @@ use warnings;
 use base qw(Alien::Base);
 use File::Spec;
 
-our $VERSION = '0.051';
+our $VERSION = '0.052';
 
 sub dynamic_libs {
   my ($class) = @_;
