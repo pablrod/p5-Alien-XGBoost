@@ -1,22 +1,14 @@
 Revision history for Alien-XGBoost
 
-{{$NEXT}}
-    - fix(alienfile): cap CMake --parallel jobs (ALIEN_BUILD_JOBS / AUTOMATED_TESTING)
-    - fix(alienfile): use GitHub archive tag URL for xgboost v2.1.4
-    - feat(alienfile): add GitHub v2.1.4 share fetch and CMake build
-    - ci(windows): run windows-ci in cjacgoog/pdl-ml-ci-windows:5.42-pdl-base
-    - ci: verify AI::XGBoost FFI contract and fix Strawberry Perl release tag
-    - ci(win32): use cached Strawberry Perl 5.42.3.2 PDL edition
-    - ci(win32): add windows-latest Strawberry Perl job
-    - fix(macos): resolve dynamic_libs via Homebrew/libs for AI::XGBoost FFI
-    - ci: verify downstream AI::XGBoost compatibility
-
-0.051  2026-12-21
+0.051  2026-12-24
     * Migrate to ExtUtils::MakeMaker + Alien::Build::MM with GitHub Actions CI.
     * Bump version to 0.051 to supersede existing CPAN 0.05 release under co-maint.
     * Credit Pablo Rodriguez (2017) alongside Google LLC and contributors (2026) across POD, README, LICENSE, and Makefile.PL.
     * Set runtime_prop->{ffi_name} = 'xgboost' in sys gather for FFI::Platypus / AI::XGBoost compatibility.
     * Add Inline AUTO_INCLUDE support and Debian/Ubuntu/Rocky/MSWin32 documentation.
+    * Add GitHub v2.1.4 share fetch and CMake build (recursive clone with core.symlinks=false on Windows; capped CMake --parallel jobs).
+    * Resolve dynamic_libs via Homebrew/libs on macOS for AI::XGBoost FFI.
+    * Add Windows Strawberry Perl CI and downstream AI::XGBoost FFI contract verification.
 
 0.04    2017-08-27
     * Fix preserving executable flag for xgboost command
